@@ -1,0 +1,1454 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Türaufnahme">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f2f2f7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<title>Türaufnahme · E+S Brandschutz</title>
+<style>
+:root{
+  --bg:#f2f2f7; --cell:#fff; --label:#000; --l2:rgba(60,60,67,.76); --l3:rgba(60,60,67,.3); --sep:rgba(60,60,67,.2);
+  --fill:rgba(118,118,128,.12); --press:#e5e5ea;
+  --tint:#1f6cb0; --tintbg:rgba(31,108,176,.12); --navy:#1e486c;
+  --green:#34c759; --greenT:#1d7a34; --orange:#ff9500; --orangeT:#a35200; --red:#ff3b30; --redT:#d70015; --indigo:#5856d6; --gray:#8e8e93;
+  --r:22px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
+  --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--label);font-family:var(--font);font-size:17px;line-height:1.3;letter-spacing:-.41px;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button,label,summary{touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none}
+.hidden{display:none!important}
+.vh{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0}
+.ic{width:22px;height:22px;flex:none;display:block}
+
+/* ---------- Navigationsleiste ---------- */
+.nav{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top);transition:background-color .25s,box-shadow .25s}
+.nav.solid,.nav.scrolled{background:rgba(242,242,247,.82);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+.nav.scrolled{box-shadow:0 .5px 0 rgba(0,0,0,.16)}
+.nav-in{height:56px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:0 16px;max-width:680px;margin:0 auto}
+.nl{justify-self:start;display:flex;align-items:center;gap:8px}
+.nr{justify-self:end;display:flex;align-items:center}
+.nt{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;transition:opacity .2s;display:flex;min-width:0}
+.nt .tg{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nt .tn{flex:none}
+.nav.lg .nt{opacity:0}
+.nav.lg.tshow .nt{opacity:1}
+.saved{font-size:13px;color:var(--l2);display:flex;align-items:center;gap:4px;transition:color .2s;letter-spacing:-.08px}
+.saved .ic{width:15px;height:15px;stroke-width:2.6}
+.saved.flash{color:var(--greenT);font-weight:600}
+
+/* Glas-Knöpfe */
+.gbtn{height:44px;min-width:44px;border:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;font-size:17px;font-weight:600;color:var(--label);
+  background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
+  box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 2px 12px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.9)}
+.gbtn.circ{width:44px;padding:0}
+.gbtn.tint{color:var(--tint)}
+.gbtn:active,.cap:active,.chip:active,.stp:active,.th:active{transform:scale(.96)}
+
+/* ---------- Seite ---------- */
+.pg{padding:4px 0 calc(116px + env(safe-area-inset-bottom));max-width:680px;margin:0 auto}
+.hero{padding:2px 20px 20px}
+.brand{height:30px;display:block;margin:0 0 14px}
+.lt{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.37px;margin:0}
+.kbtn{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;min-height:44px;font-size:17px;color:var(--l2);max-width:100%;text-align:left}
+.kbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kbtn .ic{width:14px;height:14px;stroke-width:3;color:var(--l3)}
+.hero.c{text-align:center;padding-top:36px}
+.hero.c .brand{height:58px;margin:0 auto 22px}
+.hero .brand{height:36px}
+.hero.c .brand{height:58px}
+.sub{font-size:17px;color:var(--l2);margin:8px 0 0;text-wrap:balance}
+.hero.c .stat{justify-content:center;margin:12px 0 0;padding:0}
+
+/* ---------- Listen (inset grouped) ---------- */
+.sec{margin:0 16px 30px}
+.sh{font-size:13px;line-height:18px;color:var(--l2);text-transform:uppercase;letter-spacing:-.08px;padding:0 20px 7px}
+.sf{font-size:13px;line-height:18px;color:var(--l2);padding:7px 20px 0;letter-spacing:-.08px}
+.sf.warnf{color:var(--orangeT);font-weight:600}
+.grp{background:var(--cell);border-radius:var(--r);overflow:hidden}
+.grp+.grp{margin-top:12px}
+.cell{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 18px;background:var(--cell);width:100%;border:0;margin:0;text-align:left;font-size:17px;color:var(--label);list-style:none}
+.grp>.cell:not(:first-child)::before{content:"";position:absolute;top:0;left:18px;right:0;border-top:.5px solid var(--sep)}
+.grp>.cell.ico:not(:first-child)::before{left:60px}
+.grp>.row:not(:first-child)::before{left:80px}
+button.cell:active,label.cell.link:active,summary.cell:active,label.cell.tap:active{background:var(--press)}
+.cell .ct{flex:1;min-width:0}
+.cell .cv{color:var(--l2);text-align:right;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.chev{width:14px!important;height:14px!important;color:var(--l3);stroke-width:3}
+.sq{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.sq .ic{width:18px;height:18px;stroke-width:2.2}
+.cell.blk{display:block;padding:12px 16px}
+.cell.ctr{justify-content:center;font-weight:600}
+.cell.dest{justify-content:center;color:var(--redT)}
+.cell.tintc{justify-content:center;color:var(--tint);font-weight:600}
+.cell.step .ct{font-size:16px;letter-spacing:-.32px}
+.cell.step img{width:30px;height:30px;border-radius:8px;flex:none;box-shadow:0 0 0 .5px rgba(0,0,0,.12)}
+
+/* Eingabezeilen */
+.fld .k{width:96px;flex:none}
+.fld input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:17px;padding:10px 0;color:var(--label);caret-color:var(--tint);-webkit-appearance:none;appearance:none;border-radius:0;text-overflow:ellipsis}
+input::placeholder,textarea::placeholder{color:var(--l3);opacity:1}
+textarea{display:block;width:100%;border:0;outline:0;resize:none;font-size:17px;min-height:92px;background:transparent;caret-color:var(--tint);padding:2px 2px;line-height:1.35}
+
+/* Auswahl-Kapseln */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chips.scroll .chip{flex:none}
+.chips.two{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:max-content;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.chips.two::-webkit-scrollbar{display:none}
+.chip{height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--fill);color:var(--label);font-size:15px;font-weight:500;letter-spacing:-.24px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;transition:background-color .15s,color .15s}
+.chip.on{background:var(--tint);color:#fff}
+.gg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.gg .chip{height:44px;padding:0 2px;font-size:16px;font-weight:600}
+.gg .chip.oth{font-size:15px}
+.mk{font-size:13px;color:var(--l2);margin:0 2px 9px;text-transform:uppercase;letter-spacing:-.08px}
+.seg{display:flex;background:var(--fill);border-radius:999px;padding:3px;gap:2px}
+.seg .chip{flex:1;height:38px;background:transparent;font-weight:500}
+.seg .chip.on{background:#fff;color:var(--label);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+
+/* Stepper Nr. */
+.nrc .k{flex:1}
+.stepper{display:flex;align-items:center;gap:8px}
+.stp{width:52px;height:44px;border:0;border-radius:999px;background:var(--fill);font-size:26px;font-weight:400;color:var(--label);display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
+#nr.dup{box-shadow:0 0 0 2px var(--red);color:var(--redT)}
+#nr{width:66px;height:44px;text-align:center;font-family:var(--round);font-size:21px;font-weight:700;border:0;border-radius:14px;background:var(--fill);outline:0;color:var(--label);-webkit-appearance:none;appearance:none;padding:0;letter-spacing:0}
+#nr:focus{box-shadow:0 0 0 2px var(--tint)}
+
+/* Fotos */
+.pblock .ph .ct{font-weight:600}
+.okb{color:var(--greenT)!important;font-weight:600}
+.okb .ic{width:17px;height:17px;stroke-width:2.8}
+.missv{color:var(--orangeT)!important;font-weight:600}
+.camBig{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:999px;background:var(--tintbg);color:var(--tint);font-size:17px;font-weight:600}
+.camBig .ic{width:24px;height:24px}
+.camBig:active{background:rgba(31,108,176,.2)}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.th{width:auto;height:auto;aspect-ratio:1/1;min-height:64px;border-radius:14px;overflow:hidden;border:0;padding:0;background:var(--fill);display:flex;align-items:center;justify-content:center;color:var(--l2);font-size:22px}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th.add{background:var(--tintbg);color:var(--tint)}
+.th.add .ic{width:28px;height:28px}
+.th.spin{font-size:12px;font-weight:600;color:var(--tint);letter-spacing:-.08px;animation:pulse 1s infinite alternate}
+@keyframes pulse{from{opacity:.45}to{opacity:1}}
+.link .ct{color:var(--tint)}
+.link .ic{color:var(--tint)}
+
+/* Schalter */
+.swl{position:relative;width:51px;height:31px;flex:none}
+.swl input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:1;cursor:pointer}
+.sw{position:absolute;inset:0;border-radius:999px;background:rgba(120,120,128,.16);transition:background-color .25s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .25s}
+.swl input:checked+.sw{background:var(--green)}
+.swl input:checked+.sw::after{transform:translateX(20px)}
+
+/* Aufklappbereich */
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary .chev{transition:transform .2s}
+details.grp[open]>summary .chev{transform:rotate(90deg)}
+
+/* ---------- Übersicht ---------- */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 16px 12px}
+.tile{background:var(--cell);border-radius:var(--r);padding:10px 12px}
+.tile b{display:block;font-family:var(--round);font-size:26px;font-weight:700;line-height:1.15;letter-spacing:0}
+.tile span{display:block;font-size:13px;line-height:16px;color:var(--l2);letter-spacing:-.08px}
+.tile.warn b{color:var(--orangeT)}
+.stat{display:flex;flex-wrap:wrap;gap:6px 16px;padding:0 20px;margin:0 16px 28px;font-size:13px;color:var(--l2);letter-spacing:-.08px}
+.stat>span{display:inline-flex;align-items:flex-start;gap:5px}
+.stat .ic{width:15px;height:15px;stroke-width:2.4;margin-top:1px}
+.nw{white-space:nowrap}
+.stat .ok{color:var(--greenT);font-weight:600}
+.stat .warn{color:var(--orangeT);font-weight:600}
+.row{min-height:76px;padding:10px 14px 10px 14px}
+.thumb{width:52px;height:52px;border-radius:12px;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;background:var(--fill);color:var(--l2)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.miss{background:rgba(255,149,0,.14);color:var(--orange)}
+.thumb .ic{width:24px;height:24px}
+.rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.r1{font-size:17px;font-weight:600;display:flex;align-items:center;gap:6px;letter-spacing:-.41px}
+.r2,.r3{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.r2{font-size:15px;color:var(--l2);letter-spacing:-.24px}
+.r3{font-size:13px;color:var(--l2);letter-spacing:-.08px}
+.badge{font-size:12px;font-weight:600;letter-spacing:-.08px;padding:2px 8px;border-radius:999px;color:var(--orangeT);background:rgba(255,149,0,.14);white-space:nowrap}
+.badge.dup{color:var(--redT);background:rgba(255,59,48,.12)}
+.empty{text-align:center;color:var(--l2);padding:26px 36px 30px}
+.empty .ic{width:54px;height:54px;color:var(--l3);margin:0 auto 12px;stroke-width:1.5}
+.empty b{display:block;color:var(--label);font-size:20px;font-weight:600;margin-bottom:4px}
+.ver{text-align:center;color:var(--l3);font-size:12px;margin:8px 0 0;letter-spacing:0}
+.note .ct{font-size:15px;letter-spacing:-.24px;line-height:1.35}
+
+/* ---------- untere Leiste ---------- */
+.tbfade{position:fixed;left:0;right:0;bottom:0;height:calc(104px + env(safe-area-inset-bottom));z-index:19;pointer-events:none;background:linear-gradient(rgba(242,242,247,0),rgba(242,242,247,.94) 58%)}
+.tb{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;padding:0 16px calc(12px + env(safe-area-inset-bottom));max-width:680px;margin:0 auto}
+.cap{flex:1;height:54px;border:0;border-radius:999px;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;white-space:nowrap}
+.cap .ic{width:21px;height:21px;stroke-width:2.3}
+.cap.pri{background:var(--tint);color:#fff;box-shadow:0 8px 20px rgba(31,108,176,.32)}
+.cap.ok{background:var(--green);color:#fff}
+.cap.glass{color:var(--label);background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.9)}
+.cap.sec2{background:var(--fill);color:var(--tint)}
+.cap.w{width:100%;flex:none}
+.cap:disabled{opacity:.4}
+.tb .cap.pri{flex:1.55}
+
+/* Export */
+.prog{height:6px;border-radius:999px;background:var(--fill);overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;width:0;background:var(--tint);transition:width .2s}
+.cell.blk .cap+.cap{margin-top:10px}
+.zipn{display:block;font-size:13px;color:var(--l2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.08px;margin-top:2px}
+.sf.warnf{display:flex;align-items:center;gap:6px}
+.sf.warnf .ic{width:16px;height:16px;color:var(--red)}
+.sf.warnf.dupw{color:var(--redT)}
+
+/* ---------- Großansicht ---------- */
+#ov{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+#ov .ovt{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;color:#fff}
+#ov .ovtitle{flex:1;text-align:center;font-size:15px;font-weight:600;letter-spacing:-.24px}
+#ov .sc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:center;justify-content:center}
+#ov .sc img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+#ov .sc.zoom{display:block}
+#ov .sc.zoom img{max-width:none;max-height:none;width:300%}
+#ov .ovb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));color:rgba(255,255,255,.7);font-size:13px}
+#ov .ovb .hint{flex:1;text-align:center;transition:opacity .2s}
+#ov .sc.zoom+.ovb .hint{opacity:0}
+#ov .gbtn:disabled{opacity:.3}
+.gbtn.dark{background:rgba(72,72,74,.7);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.gbtn.dark.red{color:#ff453a}
+.spacer{width:44px;flex:none}
+
+/* ---------- Installationshilfe ---------- */
+.ii{display:inline-block;width:19px;height:19px;vertical-align:-4px;color:var(--tint)}
+.l2{color:var(--l2)}
+.pointer{position:fixed;bottom:4px;z-index:30;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
+.pbub{background:var(--tint);color:#fff;font-size:15px;font-weight:700;letter-spacing:-.24px;padding:8px 14px;border-radius:999px;box-shadow:0 6px 16px rgba(31,108,176,.35);white-space:nowrap}
+.parr{width:40px!important;height:40px!important;color:var(--tint);stroke-width:2.8;animation:bob 1s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(-5px)}50%{transform:translateY(5px)}}
+
+/* ---------- Hinweis-Kapsel ---------- */
+#toast{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 62px);z-index:60;display:flex;justify-content:center;pointer-events:none;padding:0 16px}
+#toast div{display:flex;align-items:center;gap:8px;background:rgba(28,28,30,.88);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;padding:11px 18px;border-radius:999px;font-size:15px;font-weight:600;letter-spacing:-.24px;box-shadow:0 8px 28px rgba(0,0,0,.22);max-width:100%;text-align:center;animation:tin .25s ease-out}
+#toast div.err{background:rgba(215,0,21,.94);border-radius:18px}
+@keyframes tin{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="ov" class="hidden"></div>
+<div id="toast"></div>
+<input type="file" id="camInput" class="vh" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+<input type="file" id="libInput" class="vh" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+<script>
+(function () {
+'use strict';
+
+/* ================= Konfiguration ================= */
+var VERSION = '1.4 · 26.11.2026';
+var KEY = 'tueraufnahme.v1';
+var VIEWKEY = 'tueraufnahme.view';
+var LOGKEY = 'tueraufnahme.log';
+
+var GESCHOSSE = ['UG', 'EG', '1.OG', '2.OG', '3.OG', '4.OG', '5.OG', '6.OG', 'DG'];
+// Häufigste Schließer aus firmenwissen.db (4.816 Türen, Stand 26.11.2026), Schreibweise wie in der DB
+var SCHLIESSER = ['GEZE TS 5000', 'GEZE TS 4000', 'ECO TS-61 EFR III', 'GEZE TS 5000 R-ISM', 'GEZE TS 5000 R', 'GEZE TS 5000 ISM', 'GEZE TS 5000 IS', 'ECO TS-61 B', 'GEZE TS 5000 RFS', 'Dorma TS 93', 'Federband', 'Antrieb', 'kein Schließer'];
+// Häufigste Feststellanlagen (feststellendes Gerät je Tür) aus firmenwissen.db
+var FSA_TYP = ['ECO TS-61 EFR III', 'GEZE TS 5000 R-ISM', 'GEZE TS 5000 R', 'GEZE RSZ 6 (Zentrale)', 'GEZE TS 5000 RFS', 'GEZE TS 5000 R-IS', 'Dorma TS 93 G-EMR', 'ECO TS-61 SR-EFR III', 'ECO TS-61 SR-EFR II', 'Wandhaftmagnet'];
+var ANFORDERUNG = ['T30', 'T30-RS', 'T60', 'T90', 'T90-RS', 'RS', 'keine'];
+var FLUEGEL = ['1-flügelig', '2-flügelig'];
+var MATERIAL = ['Stahl', 'Alu/Glas', 'Stahl/Glas', 'Holz', 'Sonstiges'];
+var HERSTELLER = ['Hörmann', 'Teckentrup', 'Novoferm', 'Schörghuber', 'Schüco', 'Jansen', 'unbekannt'];
+var FSA = ['ja', 'nein'];
+var BEREICH_DEFAULT = ['Treppenhaus', 'Flur', 'Kellerflur', 'Technikraum', 'Heizungsraum', 'Tiefgarage'];
+var MORE_FIELDS = ['anforderung', 'fluegel', 'material', 'hersteller', 'fsa', 'fsaTyp', 'kundenNr'];
+var PHOTO_MAX = { typenschild: 2560, tuer: 2048 };
+
+/* ================= Symbole (im Stil der SF Symbols) ================= */
+var ICONS = {
+  back: '<path d="M15 4.5 7.5 12l7.5 7.5"/>',
+  chev: '<path d="M9 5l7 7-7 7"/>',
+  camera: '<path d="M3 8.6A2.6 2.6 0 0 1 5.6 6h1.6l1.6-2.2h6.4L16.8 6h1.6A2.6 2.6 0 0 1 21 8.6v8.8a2.6 2.6 0 0 1-2.6 2.6H5.6A2.6 2.6 0 0 1 3 17.4z"/><circle cx="12" cy="12.8" r="3.6"/>',
+  photo: '<rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.6" cy="9.6" r="1.6"/><path d="M21 15.5l-4.8-4.8L7.5 19.5"/>',
+  share: '<path d="M12 3.5v11.5M8 7.3l4-3.8 4 3.8"/><path d="M8.5 10.5H7a2.5 2.5 0 0 0-2.5 2.5v5.5A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5V13a2.5 2.5 0 0 0-2.5-2.5h-1.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  trash: '<path d="M4 6.5h16M9.5 6.5V4.5h5v2M6 6.5l1 13a1.8 1.8 0 0 0 1.8 1.5h6.4A1.8 1.8 0 0 0 17 19.5l1-13M10 10.5v6.5M14 10.5v6.5"/>',
+  xmark: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  list: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="3"/>',
+  next: '<path d="M5 12h13.5M13 6.5l5.5 5.5-5.5 5.5"/>',
+  door: '<path d="M6 21V4.2A1.2 1.2 0 0 1 7.2 3h9.6A1.2 1.2 0 0 1 18 4.2V21M3.5 21h17"/><path d="M14.5 12.5v.01" stroke-width="3"/>',
+  tag: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h6M7 14h9"/>',
+  zip: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M11 7h1M11 10h1M11 13h1M10.5 16h2v2h-2z"/>',
+  wifi: '<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><path d="M12 19.5h.01" stroke-width="3"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  warn: '<path d="M10.3 4.2 2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/>',
+  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8h.01"/>',
+  ellipsis: '<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.2"/>',
+  doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h5"/>',
+  pagemenu: '<rect x="3.5" y="4.5" width="7" height="5.5" rx="1.3"/><path d="M14 7.2h6.5M3.5 14h17M3.5 18.5h17"/>',
+  chevdown: '<path d="M6 9l6 6 6-6"/>',
+  arrowdown: '<path d="M12 3.5v16M5.5 13.5 12 20l6.5-6.5"/>'
+};
+// Umgebung: iPhone-Safari (Version 26 = neue Leiste mit Menü-Symbol im Adressfeld) oder anderer Browser
+var UA = navigator.userAgent || '';
+var IS_IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+var IOS_OTHER_BROWSER = IS_IOS && /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(UA);
+var SAFARI_VER = (function () { var m = UA.match(/Version\/(\d+)/); return m ? +m[1] : 0; })();
+var NEW_SAFARI = SAFARI_VER >= 26;
+function ii(n) { return '<svg class="ii" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'; }
+function ic(n, cls) { return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'; }
+function sq(n, color) { return '<span class="sq" style="background:' + color + '">' + ic(n) + '</span>'; }
+
+/* ================= Helfer ================= */
+function $(s, r) { return (r || document).querySelector(s); }
+var app = $('#app'), ov = $('#ov'), toastEl = $('#toast');
+var camInput = $('#camInput'), libInput = $('#libInput');
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function nowISO() { return new Date().toISOString(); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function pad2(n) { n = String(n); return n.length < 2 ? '0' + n : n; }
+function kennung(d) { return (d.geschoss || '?') + '-' + pad2(d.nr || 0); }
+function fmtDT(iso) { var d = new Date(iso); return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function fmtT(iso) { var d = new Date(iso); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function errMsg(e) { if (!e) return 'unbekannt'; if (e.name === 'QuotaExceededError') return 'Speicher voll – bitte exportieren'; return e.message || e.name || String(e); }
+function fmtMB(bytes) { return (bytes / 1048576).toFixed(bytes > 10485760 ? 0 : 1).replace('.', ',') + ' MB'; }
+function uniq(arr) { var s = {}, out = []; arr.forEach(function (v) { var k = String(v).toLowerCase(); if (v && !s[k]) { s[k] = 1; out.push(v); } }); return out; }
+function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+function logErr(where, e) {
+  var msg = nowISO() + ' [' + where + '] ' + (e && e.name ? e.name + ': ' : '') + (e && e.message ? e.message : String(e));
+  try { console.error(msg, e); } catch (x) {}
+  try { var l = JSON.parse(localStorage.getItem(LOGKEY) || '[]'); l.push(msg); localStorage.setItem(LOGKEY, JSON.stringify(l.slice(-150))); } catch (x) {}
+}
+// Nur Fehler aus der App selbst melden – Safari-Erweiterungen/Inhaltsblocker werfen sonst fremde Fehler ("Script error.")
+function pageURL(u) { return String(u || '').split('#')[0].split('?')[0]; }
+window.addEventListener('error', function (e) {
+  var own = !!e.filename && pageURL(e.filename) === pageURL(location.href) && e.message !== 'Script error.';
+  if (!own) { try { console.warn('fremder Fehler ignoriert:', e.message, e.filename); } catch (x) {} return; }
+  logErr('window', e.error || e.message);
+  toast('Fehler: ' + (e.message || '') + ' – Daten sind gespeichert.', 'err', 5000);
+});
+window.addEventListener('unhandledrejection', function (e) {
+  var r = e.reason;
+  var own = (typeof DOMException !== 'undefined' && r instanceof DOMException) || (r && r.stack && String(r.stack).indexOf(location.origin) >= 0);
+  if (!own) { try { console.warn('fremder Fehler ignoriert:', r); } catch (x) {} return; }
+  logErr('promise', r);
+  toast('Fehler: ' + errMsg(r), 'err', 5000);
+});
+
+var toastTimer = null;
+function toast(msg, kind, ms) {
+  toastEl.innerHTML = '<div class="' + (kind || '') + '">' + (kind === 'err' ? ic('warn') : kind === 'ok' ? ic('check') : '') + '<span>' + esc(msg) + '</span></div>';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastEl.innerHTML = ''; }, ms || 2000);
+}
+
+function isStandalone() {
+  try { return window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; }
+}
+function blobToAB(b) {
+  if (b.arrayBuffer) return b.arrayBuffer();
+  return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; r.readAsArrayBuffer(b); });
+}
+
+/* ================= Zustand (Texte in localStorage) ================= */
+function emptyState() { return { kunde: '', createdAt: nowISO(), doors: [], lastExport: null, hintDismissed: false, moreOpen: false }; }
+function loadState() {
+  var raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { logErr('loadState', e); }
+  if (!raw) return emptyState();
+  try {
+    var s = JSON.parse(raw), base = emptyState();
+    for (var k in s) base[k] = s[k];
+    if (!Array.isArray(base.doors)) base.doors = [];
+    base.doors.forEach(function (d) { if (!Array.isArray(d.photos)) d.photos = []; });
+    return base;
+  } catch (e) {
+    logErr('loadState-parse', e);
+    try { localStorage.setItem(KEY + '.defekt.' + Date.now(), raw); } catch (x) {}
+    return emptyState();
+  }
+}
+var S = loadState();
+var savedTimer = null;
+function saveState() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(S));
+    var el = $('#savedInd');
+    if (el) { el.classList.add('flash'); clearTimeout(savedTimer); savedTimer = setTimeout(function () { el.classList.remove('flash'); }, 900); }
+    return true;
+  } catch (e) {
+    logErr('saveState', e);
+    toast('SPEICHERN FEHLGESCHLAGEN – bitte exportieren bzw. auf Papier weiter', 'err', 8000);
+    return false;
+  }
+}
+function findDoor(id) { for (var i = 0; i < S.doors.length; i++) if (S.doors[i].id === id) return S.doors[i]; return null; }
+function touch(d) { d.updatedAt = nowISO(); d.touched = true; }
+function hasTS(d) { return d.photos.some(function (p) { return p.kind === 'typenschild'; }); }
+function nextNr(g, exceptId) {
+  var m = 0;
+  S.doors.forEach(function (d) { if (d.id !== exceptId && d.geschoss === g && d.nr > m) m = d.nr; });
+  return m + 1;
+}
+function isDup(d) { return S.doors.some(function (x) { return x.id !== d.id && x.geschoss === d.geschoss && x.nr === d.nr; }); }
+function gRank(g) {
+  g = String(g || '').toUpperCase().replace(/\s+/g, '');
+  if (g === 'EG') return 0;
+  if (g === 'DG') return 100;
+  if (g === 'UG' || g === 'KG') return -1;
+  var m = g.match(/^(\d+)\.?OG$/); if (m) return +m[1];
+  m = g.match(/^(\d+)\.?(UG|KG)$/); if (m) return -(+m[1]);
+  if (g === 'TG') return -20;
+  return 200;
+}
+function sortedDoors() {
+  return S.doors.slice().sort(function (a, b) {
+    return (gRank(a.geschoss) - gRank(b.geschoss)) || String(a.geschoss).localeCompare(String(b.geschoss)) || (a.nr - b.nr) || String(a.createdAt).localeCompare(String(b.createdAt));
+  });
+}
+function newDoor(g) {
+  if (!g) {
+    var last = null;
+    S.doors.forEach(function (d) { if (!last || d.createdAt > last.createdAt) last = d; });
+    g = last ? last.geschoss : 'EG';
+  }
+  var t = nowISO();
+  var d = { id: uid(), createdAt: t, updatedAt: t, touched: false, fresh: true, geschoss: g, nr: nextNr(g), nrManual: false,
+    bereich: '', raum: '', schliesser: '', bemerkung: '', anforderung: '', fluegel: '', material: '', hersteller: '', fsa: '', fsaTyp: '', kundenNr: '',
+    keinTypenschild: false, photos: [] };
+  S.doors.push(d);
+  saveState();
+  requestPersist();
+  return d;
+}
+function requestPersist() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {} }
+
+/* ================= Fotos (IndexedDB) ================= */
+var dbp = null, dbFailed = null;
+function db() {
+  if (dbp) return dbp;
+  dbp = new Promise(function (res, rej) {
+    if (!window.indexedDB) { rej(new Error('IndexedDB nicht verfügbar')); return; }
+    var r;
+    try { r = indexedDB.open('tueraufnahme', 1); } catch (e) { rej(e); return; }
+    r.onupgradeneeded = function () {
+      var d = r.result;
+      if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('photos')) d.createObjectStore('photos', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('thumbs')) d.createObjectStore('thumbs', { keyPath: 'id' });
+    };
+    r.onsuccess = function () {
+      var d = r.result;
+      // Verbindung kann von iOS gekappt werden -> beim nächsten Zugriff neu öffnen
+      d.onversionchange = function () { try { d.close(); } catch (x) {} dbp = null; };
+      d.onclose = function () { dbp = null; };
+      res(d);
+    };
+    r.onerror = function () { rej(r.error || new Error('Datenbank-Fehler')); };
+  });
+  dbp.catch(function () { dbp = null; });
+  return dbp;
+}
+function isConnErr(e) { return !!e && (e.name === 'InvalidStateError' || e.name === 'UnknownError' || /clos|lost|connection/i.test(e.message || '')); }
+function tx(stores, mode, fn, retried) {
+  var conn = null;
+  return db().then(function (d) {
+    conn = d;
+    return new Promise(function (res, rej) {
+      var t, out = {};
+      try { t = d.transaction(stores, mode); } catch (e) { rej(e); return; }
+      t.oncomplete = function () { res(out.v); };
+      t.onerror = function () { rej(t.error || new Error('Transaktion fehlgeschlagen')); };
+      t.onabort = function () { rej(t.error || new Error('Transaktion abgebrochen')); };
+      try { fn(t, out); } catch (e) { try { t.abort(); } catch (x) {} rej(e); }
+    });
+  }).catch(function (e) {
+    if (!retried && isConnErr(e)) {
+      logErr('tx-retry', e);
+      try { if (conn) conn.close(); } catch (x) {}
+      dbp = null;
+      return tx(stores, mode, fn, true);
+    }
+    throw e;
+  });
+}
+function putPhoto(meta, data, thumb) {
+  return tx(['meta', 'photos', 'thumbs'], 'readwrite', function (t) {
+    t.objectStore('meta').put(meta);
+    t.objectStore('photos').put({ id: meta.id, mime: meta.mime, data: data });
+    if (thumb) t.objectStore('thumbs').put({ id: meta.id, mime: 'image/jpeg', data: thumb });
+  });
+}
+function getRec(store, id) { return tx([store], 'readonly', function (t, out) { var r = t.objectStore(store).get(id); r.onsuccess = function () { out.v = r.result; }; }); }
+function getAllMeta() { return tx(['meta'], 'readonly', function (t, out) { var r = t.objectStore('meta').getAll(); r.onsuccess = function () { out.v = r.result || []; }; }); }
+function delPhotos(ids) {
+  if (!ids.length) return Promise.resolve();
+  return tx(['meta', 'photos', 'thumbs'], 'readwrite', function (t) {
+    ids.forEach(function (id) { t.objectStore('meta').delete(id); t.objectStore('photos').delete(id); t.objectStore('thumbs').delete(id); });
+  });
+}
+
+var thumbURLs = {};
+function getThumbURL(id) {
+  if (thumbURLs[id]) return Promise.resolve(thumbURLs[id]);
+  return getRec('thumbs', id).then(function (rec) {
+    if (!rec || !rec.data) return null;
+    var u = URL.createObjectURL(new Blob([rec.data], { type: rec.mime || 'image/jpeg' }));
+    thumbURLs[id] = u; return u;
+  });
+}
+function revokeThumb(id) { if (thumbURLs[id]) { URL.revokeObjectURL(thumbURLs[id]); delete thumbURLs[id]; } }
+function hydrateThumbs(root) {
+  var imgs = root.querySelectorAll('img[data-thumb]');
+  Array.prototype.forEach.call(imgs, function (img) {
+    getThumbURL(img.getAttribute('data-thumb')).then(function (u) {
+      if (u) img.src = u; else { var s = document.createElement('span'); s.innerHTML = ic('photo'); img.replaceWith(s); }
+    }).catch(function (e) { logErr('thumb', e); });
+  });
+}
+
+function loadImg(url) {
+  return new Promise(function (res, rej) {
+    var im = new Image();
+    im.onload = function () { res(im); };
+    im.onerror = function () { rej(new Error('Bild konnte nicht gelesen werden')); };
+    im.src = url;
+  });
+}
+function resizeToJpeg(img, maxEdge, q) {
+  var w = img.naturalWidth, h = img.naturalHeight;
+  if (!w || !h) return Promise.reject(new Error('Bild ohne Größe'));
+  var sc = Math.min(1, maxEdge / Math.max(w, h));
+  var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+  var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  var ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
+  ctx.drawImage(img, 0, 0, cw, ch);
+  return new Promise(function (res, rej) {
+    c.toBlob(function (b) {
+      c.width = 0; c.height = 0;
+      if (b && b.size > 0) res({ blob: b, w: cw, h: ch }); else rej(new Error('JPEG-Erzeugung fehlgeschlagen'));
+    }, 'image/jpeg', q);
+  });
+}
+function processPhoto(file, kind) {
+  if (!file || !file.size) return Promise.reject(new Error('Leere Bilddatei'));
+  var url = URL.createObjectURL(file);
+  var img = null;
+  return loadImg(url).then(function (im) {
+    img = im;
+    return resizeToJpeg(img, PHOTO_MAX[kind] || 2048, 0.88).catch(function (e) { logErr('resize', e); return null; });
+  }).then(function (main) {
+    return resizeToJpeg(img, 360, 0.72).catch(function (e) { logErr('thumb', e); return null; }).then(function (th) {
+      var dataP = main ? blobToAB(main.blob) : blobToAB(file);
+      var thP = th ? blobToAB(th.blob) : Promise.resolve(null);
+      return Promise.all([dataP, thP]).then(function (r) {
+        return { data: r[0], thumb: r[1], mime: main ? 'image/jpeg' : (file.type || 'image/jpeg'), w: main ? main.w : img.naturalWidth, h: main ? main.h : img.naturalHeight, resized: !!main };
+      });
+    });
+  }, function (e) {
+    logErr('decode', e);
+    return blobToAB(file).then(function (ab) { return { data: ab, thumb: null, mime: file.type || 'image/jpeg', w: 0, h: 0, resized: false, unreadable: true }; });
+  }).then(function (r) { URL.revokeObjectURL(url); return r; }, function (e) { URL.revokeObjectURL(url); throw e; });
+}
+
+var pending = {};          // "doorId:kind" -> Anzahl laufender Fotos
+var pendingCam = null;     // {doorId, kind}
+function addPhotos(files, doorId, kind) {
+  var chain = Promise.resolve();
+  files.forEach(function (f) {
+    var key = doorId + ':' + kind;
+    pending[key] = (pending[key] || 0) + 1;
+    if (currentDoorId === doorId) renderPhotoSection();
+    chain = chain.then(function () {
+      return processPhoto(f, kind).then(function (p) {
+        var id = uid();
+        var meta = { id: id, doorId: doorId, kind: kind, mime: p.mime, w: p.w, h: p.h, size: p.data.byteLength, createdAt: nowISO() };
+        return putPhoto(meta, p.data, p.thumb).then(function () {
+          var d = findDoor(doorId);
+          if (!d) { delPhotos([id]).catch(function (e) { logErr('orphan-del', e); }); return; }   // Tür inzwischen gelöscht
+          d.photos.push({ id: id, kind: kind }); if (kind === 'typenschild') d.keinTypenschild = false; touch(d);
+          if (!saveState()) return;
+          if (p.unreadable) toast('Foto gespeichert, aber nicht lesbar – bitte ansehen und ggf. neu aufnehmen', 'err', 7000);
+          else toast('Foto gespeichert', 'ok');
+        });
+      }).catch(function (e) {
+        logErr('addPhoto', e);
+        var msg = e && e.name === 'QuotaExceededError' ? 'Speicher voll – bitte jetzt exportieren' : errMsg(e) + ' – bitte nochmal versuchen';
+        toast('Foto NICHT gespeichert: ' + msg, 'err', 7000);
+      }).then(function () {
+        pending[key]--;
+        if (currentDoorId === doorId) renderPhotoSection();
+        else if (curView === 'list') rerenderKeepScroll();
+        else if (curView === 'export') refreshZipArea();
+      });
+    });
+  });
+  return chain;
+}
+function onFiles(input) {
+  var files = Array.prototype.slice.call(input.files || []);
+  var pc = pendingCam; pendingCam = null;
+  try { input.value = ''; } catch (e) {}
+  if (!files.length || !pc || !findDoor(pc.doorId)) return;
+  addPhotos(files, pc.doorId, pc.kind);
+}
+camInput.addEventListener('change', function () { onFiles(camInput); });
+libInput.addEventListener('change', function () { onFiles(libInput); });
+
+function reconcile() {
+  return getAllMeta().then(function (metas) {
+    var byId = {}; metas.forEach(function (m) { byId[m.id] = m; });
+    var changed = false, lost = 0, ref = {};
+    S.doors.forEach(function (d) {
+      var before = d.photos.length;
+      d.photos = d.photos.filter(function (p) { return !!byId[p.id]; });
+      if (d.photos.length !== before) { lost += before - d.photos.length; changed = true; }
+      d.photos.forEach(function (p) { ref[p.id] = 1; });
+    });
+    var recovered = 0;
+    metas.forEach(function (m) {
+      if (ref[m.id]) return;
+      var d = findDoor(m.doorId);
+      if (!d) {
+        // Fotos ohne Tür (z. B. Textspeicher beschädigt) nicht verlieren: als eigene Tür wiederherstellen
+        var t = nowISO();
+        d = { id: m.doorId, createdAt: m.createdAt || t, updatedAt: t, touched: true, fresh: false, geschoss: '?', nr: nextNr('?'), nrManual: true,
+          bereich: 'Wiederhergestellte Fotos – bitte prüfen', raum: '', schliesser: '', bemerkung: '', anforderung: '', fluegel: '', material: '', hersteller: '', fsa: '', kundenNr: '',
+          keinTypenschild: false, photos: [] };
+        S.doors.push(d); recovered++;
+      }
+      d.photos.push({ id: m.id, kind: m.kind }); d.touched = true; changed = true;
+    });
+    if (recovered) toast(recovered + ' Tür(en) mit Fotos wiederhergestellt – bitte prüfen', 'err', 7000);
+    if (changed) {
+      S.doors.forEach(function (d) { d.photos.sort(function (a, b) { return String(byId[a.id].createdAt).localeCompare(String(byId[b.id].createdAt)); }); });
+      saveState();
+    }
+    if (lost) { logErr('reconcile', new Error(lost + ' Foto(s) fehlen im Speicher')); toast(lost + ' Foto(s) nicht mehr im Speicher', 'err', 7000); }
+  });
+}
+
+/* ================= Navigation ================= */
+var currentDoorId = null, curView = null, viewAt = 0;
+var TEXT_FIELDS = ['bereich', 'raum', 'schliesser', 'bemerkung', 'anforderung', 'fluegel', 'material', 'hersteller', 'fsa', 'fsaTyp', 'kundenNr'];
+function saveView(view, id) { try { localStorage.setItem(VIEWKEY, JSON.stringify({ view: view, id: id || null })); } catch (e) {} }
+function loadView() { try { return JSON.parse(localStorage.getItem(VIEWKEY) || 'null'); } catch (e) { return null; } }
+function pendingFor(id) { return (pending[id + ':typenschild'] || 0) + (pending[id + ':tuer'] || 0); }
+function pendingTotal() { var n = 0; for (var k in pending) n += pending[k] || 0; return n; }
+function isEmptyDoor(d) {
+  return d.photos.length === 0 && !d.keinTypenschild && !pendingFor(d.id) &&
+    TEXT_FIELDS.every(function (f) { return !String(d[f] || '').trim(); });
+}
+function leaveDoor() {
+  var d = findDoor(currentDoorId);
+  if (d && d.fresh && isEmptyDoor(d)) {
+    // neu angelegte Tür ohne jeden Inhalt nicht mitzählen
+    S.doors = S.doors.filter(function (x) { return x.id !== d.id; });
+    saveState();
+  } else if (d && d.fresh) { d.fresh = false; saveState(); }
+  currentDoorId = null;
+}
+function go(view, id) {
+  if (currentDoorId && !(view === 'door' && id === currentDoorId)) leaveDoor();
+  if (!S.kunde) view = 'setup';
+  if (view === 'door' && !findDoor(id)) view = 'list';
+  if (view !== 'export') lastZip = null;   // großen ZIP-Speicher freigeben
+  saveView(view, id);
+  closeOv();
+  curView = view;
+  if (view === 'setup') renderSetup();
+  else if (view === 'door') renderDoor(id);
+  else if (view === 'export') renderExport();
+  else renderList();
+  viewAt = Date.now();
+  window.scrollTo(0, 0);
+  onScroll();
+}
+function rerenderKeepScroll() {
+  var y = window.scrollY || 0;
+  if (curView === 'list') renderList();
+  else if (curView === 'export') renderExport();
+  else if (curView === 'door' && currentDoorId && findDoor(currentDoorId)) renderDoor(currentDoorId);
+  else { go('list'); return; }
+  window.scrollTo(0, y); onScroll();
+}
+function onScroll() {
+  var n = $('#nav'); if (!n) return;
+  var y = window.scrollY || 0;
+  n.classList.toggle('scrolled', y > 4);
+  n.classList.toggle('tshow', y > 92);
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+
+function navBar(o) {
+  return '<header class="nav ' + (o.large ? 'lg' : 'solid') + '" id="nav"><div class="nav-in">' +
+    '<div class="nl">' + (o.back ? '<button type="button" class="gbtn circ" data-act="list" aria-label="Zurück zur Übersicht">' + ic('back') + '</button>' : '') + '</div>' +
+    '<div class="nt"' + (o.titleId ? ' id="' + o.titleId + '"' : '') + '>' + (o.titleHTML || esc(o.title || '')) + '</div>' +
+    '<div class="nr">' + (o.right || '') + '</div></div></header>';
+}
+function installSteps() {
+  var h = '<div class="grp">';
+  if (IOS_OTHER_BROWSER) h += '<div class="cell ico step note">' + sq('warn', 'var(--orange)') + '<span class="ct">Bitte diesen Link in <b>Safari</b> öffnen – nur dort klappt die Installation.</span></div>';
+  if (NEW_SAFARI) {
+    h += '<div class="cell ico step">' + sq('pagemenu', '#0a84ff') + '<span class="ct">Unten links im Adressfeld auf ' + ii('pagemenu') + ' tippen <span class="l2">(siehe Pfeil)</span></span></div>' +
+         '<div class="cell ico step">' + sq('share', '#0a84ff') + '<span class="ct"><b>Teilen</b> wählen</span></div>' +
+         '<div class="cell ico step">' + sq('chevdown', '#8e8e93') + '<span class="ct"><b>Mehr anzeigen</b> ' + ii('chevdown') + ', dann <b>„Zum Home-Bildschirm“</b></span></div>' +
+         '<div class="cell ico step">' + sq('plus', '#8e8e93') + '<span class="ct">„Als Web-App öffnen“ an lassen → <b>Hinzufügen</b></span></div>';
+  } else {
+    h += '<div class="cell ico step">' + sq('share', '#0a84ff') + '<span class="ct">In Safari unten auf <b>Teilen</b> ' + ii('share') + ' tippen' + (IS_IOS ? ' <span class="l2">(siehe Pfeil)</span>' : '') + '</span></div>' +
+         '<div class="cell ico step">' + sq('plus', '#8e8e93') + '<span class="ct"><b>„Zum Home-Bildschirm“</b> wählen – ggf. runterscrollen → <b>Hinzufügen</b></span></div>';
+  }
+  h += '<div class="cell ico step"><img src="icon-180.png" alt=""><span class="ct">App <b>„Türaufnahme“</b> auf dem Home-Bildschirm öffnen – <b>mit Netz</b>, bis „Offline bereit“ erscheint</span></div>';
+  return h;
+}
+// springender Pfeil, der auf das Safari-Symbol in der unteren Leiste zeigt
+function pointerHTML() {
+  if (!IS_IOS || IOS_OTHER_BROWSER || isStandalone()) return '';
+  return '<div class="pointer" style="left:' + (NEW_SAFARI ? '113px' : '50%') + '"><span class="pbub">Hier tippen</span>' + ic('arrowdown', 'parr') + '</div>';
+}
+function browserOK() { try { return sessionStorage.getItem('tueraufnahme.browserOK') === '1'; } catch (e) { return false; } }
+function titleHTML(d) { return '<span class="tg">' + esc(d.geschoss || '?') + '</span><span class="tn">-' + pad2(d.nr || 0) + '</span>'; }
+function lastExportText(at) {
+  var d = new Date(at), n = new Date();
+  var today = d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+  return today ? fmtT(at) + ' Uhr' : fmtDT(at) + ' Uhr';
+}
+
+/* ================= Ansicht: Start ================= */
+function renderSetup() {
+  currentDoorId = null;
+  // In Safari auf dem iPhone zuerst installieren lassen (Safari und Home-Bildschirm-App haben getrennte Speicher)
+  var installMode = IS_IOS && !isStandalone() && !browserOK();
+  var hero = '<div class="hero c"><img class="brand" src="logo-full.png" alt="E+S Brandschutz"><h1 class="lt">Türaufnahme</h1>' +
+    '<p class="sub">' + (installMode ? 'Zuerst als App aufs iPhone holen – dauert eine Minute.' : 'Türen erfassen, Typenschild fotografieren – fertig.') + '</p>' +
+    '<div class="stat"><span id="offl">' + ic('wifi') + 'Offline wird vorbereitet…</span></div></div>';
+  var ver = '<p class="ver">Version ' + esc(VERSION) + '</p>';
+  if (installMode) {
+    app.innerHTML = '<main class="pg">' + hero +
+      '<div class="sec"><div class="sh">So kommt die App aufs iPhone</div>' + installSteps() + '</div>' +
+        '<div class="sf">Danach nur noch über das Icon arbeiten – Safari und App speichern getrennt.</div></div>' +
+      '<div class="sec"><div class="grp"><button type="button" class="cell tintc" data-act="browser-ok">Ohne Installation in Safari weiter</button></div>' +
+        '<div class="sf">Nur falls die Installation nicht klappt.</div></div>' +
+      ver + '</main>' + (pointerHTML() ? '<div class="tbfade" style="height:calc(120px + env(safe-area-inset-bottom))"></div>' + pointerHTML() : '');
+  } else {
+    app.innerHTML = '<main class="pg">' + hero +
+      (!isStandalone() && !IS_IOS ? '<div class="sec"><div class="sh">Tipp: als App aufs iPhone</div>' + installSteps() + '</div></div>' : '') +
+      '<div class="sec"><div class="sh">Objekt</div><div class="grp"><label class="cell fld"><span class="k">Kunde</span>' +
+        '<input type="text" id="kunde" value="' + esc(S.kunde) + '" placeholder="Name, Adresse" autocomplete="off" enterkeyhint="done"></label></div>' +
+        '<div class="sf">' + (IS_IOS && !isStandalone() ? 'Du arbeitest in Safari – die Daten liegen nur hier, nicht in der App.' : 'Einmal eintragen – gilt für alle Türen.') + '</div></div>' +
+      ver + '</main>' +
+      '<div class="tbfade"></div><footer class="tb"><button type="button" class="cap pri" data-act="start">Los geht’s</button></footer>';
+  }
+  checkOffline(0);
+}
+
+/* ================= Ansicht: Übersicht ================= */
+function renderList() {
+  currentDoorId = null;
+  var doors = sortedDoors();
+  var n = doors.length;
+  var miss = doors.filter(function (d) { return !hasTS(d) && !d.keinTypenschild; }).length;
+  var nPh = doors.reduce(function (s, d) { return s + d.photos.length; }, 0);
+  var le = S.lastExport;
+  var unsaved = doors.filter(function (d) { return !le || d.updatedAt > le.at; }).length;
+  var h = navBar({ large: true, title: 'Türaufnahme', right: '<button type="button" class="gbtn tint" data-act="export">' + ic('share') + 'Export</button>' }) + '<main class="pg">';
+  h += '<div class="hero"><img class="brand" src="logo-full.png" alt="E+S Brandschutz"><h1 class="lt">Türaufnahme</h1>' +
+       '<button type="button" class="kbtn" data-act="edit-kunde"><span>' + esc(S.kunde) + '</span>' + ic('chev') + '</button></div>';
+  if (dbFailed) h += '<div class="sec"><div class="grp"><div class="cell ico note">' + sq('warn', 'var(--red)') + '<span class="ct"><b>Fotospeicher geht nicht:</b> ' + esc(dbFailed) + '. Bitte Safari normal (nicht „Privat“) nutzen, notfalls Papier.</span></div></div></div>';
+  h += tilesHTML(n, nPh, miss);
+  h += '<div class="stat" id="stat"><span id="offl">' + ic('wifi') + 'Offline wird vorbereitet…</span><span class="' + (le ? 'ok' : '') + '">' + ic('clock') + (le ? 'Letzter Export ' + lastExportText(le.at) : 'Noch kein Export') + '</span></div>';
+  if (!isStandalone() && !S.hintDismissed) {
+    h += '<div class="sec"><div class="sh">Tipp: als App aufs iPhone</div>' + installSteps() +
+         '<button type="button" class="cell tintc" data-act="dismiss-hint">Verstanden</button></div>' +
+         '<div class="sf">Türen, die in Safari erfasst wurden, sieht man in der App nicht – und umgekehrt. Immer am selben Ort bleiben.</div></div>';
+  }
+  if (n && unsaved >= 10) {
+    h += '<div class="sec"><div class="grp"><div class="cell ico note">' + sq('warn', 'var(--orange)') + '<span class="ct"><b>Zwischensicherung:</b> ' + plural(unsaved, 'Tür ist', 'Türen sind') + ' noch nicht exportiert.</span></div>' +
+         '<button type="button" class="cell tintc" data-act="export">Jetzt exportieren</button></div></div>';
+  }
+  if (!n) h += '<div class="empty">' + ic('door') + '<b>Noch keine Tür</b>Unten auf „Neue Tür“ tippen.</div>';
+  var counts = {}; doors.forEach(function (d) { counts[d.geschoss] = (counts[d.geschoss] || 0) + 1; });
+  var curG = null;
+  doors.forEach(function (d) {
+    if (d.geschoss !== curG) {
+      if (curG !== null) h += '</div></div>';
+      curG = d.geschoss;
+      h += '<div class="sec"><div class="sh">' + esc(curG || '?') + ' · ' + plural(counts[curG], 'Tür', 'Türen') + '</div><div class="grp">';
+    }
+    h += rowHTML(d);
+  });
+  if (curG !== null) h += '</div></div>';
+  h += '<p class="ver">E+S Brandschutz · Version ' + esc(VERSION) + '</p></main>' +
+       '<div class="tbfade"></div><footer class="tb"><button type="button" class="cap pri" data-act="new">' + ic('plus') + 'Neue Tür</button></footer>';
+  app.innerHTML = h;
+  hydrateThumbs(app);
+  checkOffline(0);
+}
+function tilesHTML(n, nPh, miss) {
+  return '<div class="tiles"><div class="tile"><b>' + n + '</b><span>' + (n === 1 ? 'Tür' : 'Türen') + '</span></div>' +
+    '<div class="tile"><b>' + nPh + '</b><span>' + (nPh === 1 ? 'Foto' : 'Fotos') + '</span></div>' +
+    '<div class="tile' + (miss ? ' warn' : '') + '"><b>' + miss + '</b><span>Typenschild-Foto fehlt</span></div></div>';
+}
+function rowHTML(d) {
+  var ts = null, nT = 0;
+  d.photos.forEach(function (p) { if (p.kind === 'typenschild' && !ts) ts = p; if (p.kind === 'tuer') nT++; });
+  var lead, badge = '';
+  if (ts) lead = '<span class="thumb"><img data-thumb="' + esc(ts.id) + '" alt=""></span>';
+  else if (d.keinTypenschild) lead = '<span class="thumb">' + ic('tag') + '</span>';
+  else { lead = '<span class="thumb miss">' + ic('camera') + '</span>'; badge = '<span class="badge">Foto fehlt</span>'; }
+  if (isDup(d)) badge += '<span class="badge dup">Nr. doppelt</span>';
+  var l1 = [d.bereich, d.raum].filter(function (x) { return x && x.trim(); }).map(esc).join(' · ') || 'ohne Bereich';
+  var l2 = [d.schliesser, nT ? (nT > 1 ? nT + ' Fotos ganze Tür' : 'Foto ganze Tür') : '', d.keinTypenschild ? 'kein Typenschild' : '', d.bemerkung].filter(function (x) { return x && String(x).trim(); }).join(' · ');
+  return '<button type="button" class="cell row" data-act="open" data-id="' + esc(d.id) + '">' + lead +
+    '<span class="rt"><span class="r1">' + esc(kennung(d)) + badge + '</span><span class="r2">' + l1 + '</span>' + (l2 ? '<span class="r3">' + esc(l2) + '</span>' : '') + '</span>' +
+    ic('chev', 'chev') + '</button>';
+}
+
+var offTimer = null;
+function setOffl(cls, txt) { var el = $('#offl'); if (!el) return; el.className = cls; el.innerHTML = ic(cls === 'ok' ? 'check' : cls === 'warn' ? 'warn' : 'wifi') + esc(txt); }
+function checkOffline(attempt) {
+  clearTimeout(offTimer);
+  if (!$('#offl')) return;
+  if (!('serviceWorker' in navigator) || !window.caches) { setOffl('warn', 'Offline nicht verfügbar'); return; }
+  Promise.resolve().then(function () {
+    return caches.match('index.html', { ignoreSearch: true });
+  }).then(function (hit) {
+    if (!$('#offl')) return;
+    if (hit && navigator.serviceWorker.controller) { setOffl('ok', 'Offline bereit'); return; }
+    if (attempt < 40) { setOffl('', 'Offline wird vorbereitet…'); offTimer = setTimeout(function () { checkOffline(attempt + 1); }, 1500); }
+    else setOffl('warn', 'Offline nicht bereit – mit Netz neu öffnen');
+  }).catch(function (e) { logErr('checkOffline', e); });
+}
+
+/* ================= Ansicht: Tür ================= */
+function chipsHTML(list, val, extraCls) {
+  return list.map(function (v) { return '<button type="button" class="chip' + (extraCls || '') + (v === val ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v) + '</button>'; }).join('');
+}
+function fieldRow(id, label, val, ph, extra) {
+  return '<label class="cell fld"><span class="k">' + label + '</span><input type="text" id="' + id + '" data-text="' + id + '" value="' + esc(val) + '" placeholder="' + esc(ph) + '" autocomplete="off" enterkeyhint="done" ' + (extra || '') + '></label>';
+}
+function recentValues(field) {
+  return uniq(S.doors.slice().sort(function (a, b) { return String(b.updatedAt).localeCompare(String(a.updatedAt)); })
+    .map(function (d) { return (d[field] || '').trim(); }).filter(Boolean));
+}
+function renderDoor(id) {
+  var d = findDoor(id);
+  currentDoorId = id;
+  var isOther = GESCHOSSE.indexOf(d.geschoss) < 0;
+  var bereichChips = uniq(recentValues('bereich').slice(0, 6).concat(BEREICH_DEFAULT)).slice(0, 8);
+  var customSchl = recentValues('schliesser').filter(function (v) { return SCHLIESSER.indexOf(v) < 0; }).slice(0, 3);
+  var schlChips = uniq(customSchl.concat(SCHLIESSER));
+  var herstChips = uniq(recentValues('hersteller').filter(function (v) { return HERSTELLER.indexOf(v) < 0; }).slice(0, 2).concat(HERSTELLER));
+  app.innerHTML =
+    navBar({ back: true, titleHTML: titleHTML(d), titleId: 'doorTitle', right: '<span class="saved" id="savedInd">' + ic('check') + 'Gespeichert</span>' }) +
+    '<main class="pg" style="padding-top:12px">' +
+      '<div class="sec"><div class="sh">Geschoss</div><div class="grp">' +
+        '<div class="cell blk"><div class="gg" data-field="geschoss">' + chipsHTML(GESCHOSSE, d.geschoss) +
+          '<button type="button" class="chip oth' + (isOther ? ' on' : '') + '" data-v="__other">Andere</button></div></div>' +
+        '<label class="cell fld' + (isOther ? '' : ' hidden') + '" id="gOtherRow"><span class="k">Geschoss</span><input type="text" id="gOther" maxlength="12" value="' + (isOther ? esc(d.geschoss) : '') + '" placeholder="kurz: 2.UG, TG, Haus B" autocomplete="off" enterkeyhint="done"></label>' +
+        '<div class="cell nrc"><span class="k">Nummer</span><div class="stepper"><button type="button" class="stp" data-act="nr-" aria-label="Nummer minus">−</button>' +
+          '<input type="text" id="nr" inputmode="numeric" pattern="[0-9]*" value="' + d.nr + '" autocomplete="off" enterkeyhint="done" aria-label="Nummer">' +
+          '<button type="button" class="stp" data-act="nr+" aria-label="Nummer plus">+</button></div></div>' +
+      '</div><div class="sf warnf dupw hidden" id="dupWarn"></div></div>' +
+      '<div class="sec" id="photoSec"></div>' +
+      '<div class="sec"><div class="sh">Lage</div><div class="grp">' +
+        fieldRow('bereich', 'Bereich', d.bereich, 'z. B. Treppenhaus Nord') +
+        '<div class="cell blk"><div class="chips scroll" data-fill="bereich">' + chipsHTML(bereichChips, d.bereich) + '</div></div>' +
+        fieldRow('raum', 'Raum', d.raum, 'z. B. Flur → Heizung') +
+      '</div></div>' +
+      '<div class="sec"><div class="sh">Schließer</div><div class="grp">' +
+        fieldRow('schliesser', 'Modell', d.schliesser, 'z. B. GEZE TS 5000', 'autocorrect="off" autocapitalize="off" spellcheck="false"') +
+        '<div class="cell blk"><div class="chips two" data-fill="schliesser">' + chipsHTML(schlChips, d.schliesser) + '</div></div>' +
+      '</div><div class="sf">Nicht erkennbar? Leer lassen und Foto „Ganze Tür“ machen.</div></div>' +
+      '<div class="sec"><div class="sh">Bemerkung</div><div class="grp"><div class="cell blk">' +
+        '<textarea id="bemerkung" data-text="bemerkung" rows="3" placeholder="optional">' + esc(d.bemerkung) + '</textarea></div></div>' +
+        '<div class="sf">Tipp: Mikrofon auf der Tastatur zum Diktieren.</div></div>' +
+      '<div class="sec"><details class="grp" id="more"' + (S.moreOpen ? ' open' : '') + '>' +
+        '<summary class="cell ico">' + sq('ellipsis', 'var(--gray)') + '<span class="ct">Weitere Angaben</span><span class="cv" id="moreCnt"></span>' + ic('chev', 'chev') + '</summary>' +
+        '<div class="cell blk"><div class="mk">Anforderung</div><div class="chips" data-field="anforderung">' + chipsHTML(ANFORDERUNG, d.anforderung) + '</div></div>' +
+        '<div class="cell blk"><div class="mk">Flügel</div><div class="seg" data-field="fluegel">' + chipsHTML(FLUEGEL, d.fluegel) + '</div></div>' +
+        '<div class="cell blk"><div class="mk">Material</div><div class="chips" data-field="material">' + chipsHTML(MATERIAL, d.material) + '</div></div>' +
+        fieldRow('hersteller', 'Hersteller', d.hersteller, 'z. B. Hörmann') +
+        '<div class="cell blk"><div class="chips scroll" data-fill="hersteller">' + chipsHTML(herstChips, d.hersteller) + '</div></div>' +
+        '<div class="cell blk"><div class="mk">Feststellanlage</div><div class="seg" data-field="fsa">' + chipsHTML(FSA, d.fsa) + '</div></div>' +
+        fieldRow('fsaTyp', 'FSA-Typ', d.fsaTyp, 'z. B. GEZE RSZ 6') +
+        '<div class="cell blk"><div class="chips two" data-fill="fsaTyp">' + chipsHTML(FSA_TYP, d.fsaTyp) + '</div></div>' +
+        fieldRow('kundenNr', 'Kunden-Nr.', d.kundenNr, 'Nr. an der Tür') +
+      '</details></div>' +
+      '<div class="sec"><div class="grp"><button type="button" class="cell dest" data-act="del-door">Tür löschen</button></div></div>' +
+    '</main>' +
+    '<div class="tbfade"></div><footer class="tb"><button type="button" class="cap glass" data-act="list">' + ic('list') + 'Übersicht</button>' +
+    '<button type="button" class="cap pri" data-act="next">Nächste Tür' + ic('next') + '</button></footer>';
+  renderPhotoSection();
+  updateKenn(d);
+  updateMoreCnt(d);
+  var more = $('#more');
+  more.addEventListener('toggle', function () { if (S.moreOpen !== more.open) { S.moreOpen = more.open; saveState(); } });
+}
+function photoBlock(d, kind, title) {
+  var ps = d.photos.filter(function (p) { return p.kind === kind; });
+  var pend = pending[d.id + ':' + kind] || 0;
+  var status = ps.length ? '<span class="cv okb">' + ic('check') + plural(ps.length, 'Foto', 'Fotos') + '</span>'
+    : (kind === 'typenschild' && d.keinTypenschild) ? '<span class="cv">nicht vorhanden</span>'
+    : kind === 'typenschild' ? '<span class="cv missv">fehlt</span>' : '<span class="cv">optional</span>';
+  var h = '<div class="grp pblock"><div class="cell ico ph">' + sq(kind === 'typenschild' ? 'tag' : 'door', kind === 'typenschild' ? 'var(--tint)' : 'var(--navy)') + '<span class="ct">' + title + '</span>' + status + '</div>';
+  h += '<div class="cell blk">';
+  if (ps.length || pend) {
+    h += '<div class="thumbs">' + ps.map(function (p) { return '<button type="button" class="th" data-act="view-photo" data-id="' + esc(p.id) + '" aria-label="Foto ansehen"><img data-thumb="' + esc(p.id) + '" alt=""></button>'; }).join('');
+    for (var i = 0; i < pend; i++) h += '<div class="th spin">speichert…</div>';
+    h += '<label for="camInput" class="th add" data-cam="' + kind + '" aria-label="weiteres Foto">' + ic('plus') + '</label></div>';
+  } else {
+    h += '<label for="camInput" class="camBig" data-cam="' + kind + '">' + ic('camera') + title + ' fotografieren</label>';
+  }
+  h += '</div><label for="libInput" class="cell ico link" data-cam="' + kind + '"><span class="sq" style="background:transparent;color:var(--tint)">' + ic('photo') + '</span><span class="ct">Aus Fotos-App wählen</span></label>';
+  if (kind === 'typenschild' && !ps.length) h += '<label class="cell tap"><span class="ct">Kein Typenschild / unlesbar</span><span class="swl"><input type="checkbox" data-chk="keinTS"' + (d.keinTypenschild ? ' checked' : '') + '><span class="sw"></span></span></label>';
+  return h + '</div>';
+}
+function renderPhotoSection() {
+  var sec = $('#photoSec'); var d = findDoor(currentDoorId);
+  if (!sec || !d) return;
+  sec.innerHTML = '<div class="sh">Fotos</div>' + photoBlock(d, 'typenschild', 'Typenschild') + photoBlock(d, 'tuer', 'Ganze Tür');
+  hydrateThumbs(sec);
+}
+function updateKenn(d) {
+  var k = kennung(d), dup = isDup(d);
+  var t = $('#doorTitle'); if (t) t.innerHTML = titleHTML(d);
+  var nr = $('#nr'); if (nr) { if (document.activeElement !== nr) nr.value = d.nr; nr.classList.toggle('dup', dup); }
+  var w = $('#dupWarn');
+  if (w) { if (dup) { w.innerHTML = ic('warn') + '<span>' + esc(k) + ' gibt es schon – bitte Nummer prüfen</span>'; w.classList.remove('hidden'); } else w.classList.add('hidden'); }
+}
+function updateMoreCnt(d) {
+  var n = MORE_FIELDS.filter(function (f) { return d[f] && String(d[f]).trim(); }).length;
+  var el = $('#moreCnt'); if (el) el.textContent = n ? n + ' ausgefüllt' : 'optional';
+}
+function normGeschoss(g) {
+  g = String(g || '').trim().replace(/\s+/g, ' ');
+  var u = g.toUpperCase().replace(/\s+/g, '');
+  for (var i = 0; i < GESCHOSSE.length; i++) if (GESCHOSSE[i].toUpperCase() === u) return GESCHOSSE[i];
+  var m = u.match(/^(\d+)\.?(OG|UG)$/); if (m) return m[1] + '.' + m[2];
+  if (u === 'KG' || u === 'TG') return u;
+  return g;
+}
+function setGeschoss(d, g) {
+  g = normGeschoss(g);
+  if (!g || d.geschoss === g) return;
+  d.geschoss = g;
+  // nur neu angelegte Türen automatisch neu nummerieren – bestehende behalten ihre Nr.
+  if (d.fresh && !d.nrManual) d.nr = nextNr(g, d.id);
+  touch(d); saveState(); updateKenn(d);
+}
+function markChips(box, val) { Array.prototype.forEach.call(box.children, function (c) { c.classList.toggle('on', c.getAttribute('data-v') === val); }); }
+function setNr(d, n) {
+  n = Math.max(1, Math.min(9999, n));
+  d.nr = n; d.nrManual = true; touch(d); saveState();
+  var nr = $('#nr'); if (nr) nr.value = n;
+  updateKenn(d);
+}
+
+/* ================= Ansicht: Export ================= */
+var zipState = { building: false, p: 0 };
+var lastZip = null, sharing = false;
+function zipCurrent() {
+  if (!lastZip) return false;
+  if (S.doors.length !== lastZip.nDoors) return false;
+  return !S.doors.some(function (d) { return d.updatedAt > lastZip.builtAt; });
+}
+function renderExport() {
+  currentDoorId = null;
+  var doors = S.doors, nPh = doors.reduce(function (s, d) { return s + d.photos.length; }, 0);
+  var missList = sortedDoors().filter(function (d) { return !hasTS(d) && !d.keinTypenschild; }).map(kennung);
+  app.innerHTML =
+    navBar({ back: true, title: 'Export' }) +
+    '<main class="pg" style="padding-top:12px">' +
+      tilesHTML(doors.length, nPh, missList.length) +
+      '<div class="stat">' + (missList.length ? '<span class="warn">' + ic('warn') + '<span>Typenschild-Foto fehlt bei: ' + missList.map(function (k) { return '<span class="nw">' + esc(k) + '</span>'; }).join(', ') + '</span></span>' : '') +
+        '<span' + (S.lastExport ? ' class="ok"' : '') + '>' + ic('clock') + (S.lastExport ? 'Letzter Export ' + lastExportText(S.lastExport.at) + ' (' + plural(S.lastExport.count, 'Tür', 'Türen') + ')' : 'Noch kein Export') + '</span></div>' +
+      '<div class="sec"><div class="sh">Alles mit Fotos</div><div class="grp" id="zipArea"></div>' +
+        '<div class="sf">Am sichersten zuerst „In Dateien sichern“, danach nochmal teilen per WhatsApp oder Mail ans Büro.</div></div>' +
+      '<div class="sec"><div class="sh">Nur Liste</div><div class="grp">' +
+        '<button type="button" class="cell ico" data-act="share-csv">' + sq('doc', 'var(--green)') + '<span class="ct">Liste teilen (CSV, ohne Fotos)</span>' + ic('chev', 'chev') + '</button></div>' +
+        '<div class="sf">Kleine Datei – geht auch bei schlechtem Netz.</div></div>' +
+    '</main>';
+  refreshZipArea();
+}
+function refreshZipArea() {
+  var el = $('#zipArea'); if (!el) return;
+  if (zipState.building) {
+    el.innerHTML = '<div class="cell blk"><div style="display:flex;align-items:center;gap:12px">' + sq('zip', 'var(--tint)') + '<span id="zipTxt">ZIP wird erstellt … bitte warten</span></div><div class="prog"><i id="zipProg" style="width:' + Math.round(zipState.p * 100) + '%"></i></div></div>';
+    return;
+  }
+  if (pendingTotal() > 0) {
+    el.innerHTML = '<div class="cell ico">' + sq('clock', 'var(--orange)') + '<span class="ct">Fotos werden noch gespeichert … bitte kurz warten</span></div>' +
+      '<div class="cell blk"><button type="button" class="cap pri w" disabled>ZIP erstellen</button></div>';
+    return;
+  }
+  if (lastZip && zipCurrent()) {
+    el.innerHTML = '<div class="cell ico">' + sq('zip', 'var(--green)') + '<span class="ct"><b>ZIP bereit</b> · ' + plural(lastZip.nDoors, 'Tür', 'Türen') + ' · ' + plural(lastZip.nPhotos, 'Foto', 'Fotos') +
+        '<span class="zipn">' + esc(lastZip.name) + '</span></span><span class="cv">' + fmtMB(lastZip.blob.size) + '</span></div>' +
+      (lastZip.missing ? '<div class="cell ico note">' + sq('warn', 'var(--orange)') + '<span class="ct">' + plural(lastZip.missing, 'Foto fehlte', 'Fotos fehlten') + ' im Speicher</span></div>' : '') +
+      '<div class="cell blk"><button type="button" class="cap pri w" data-act="share-zip">' + ic('share') + 'Teilen / Sichern …</button>' +
+      '<button type="button" class="cap sec2 w" data-act="dl-zip">' + ic('download') + 'Herunterladen</button></div>';
+    return;
+  }
+  el.innerHTML = '<div class="cell ico">' + sq('zip', 'var(--tint)') + '<span class="ct">Liste + alle Fotos in einer ZIP-Datei</span></div>' +
+    '<div class="cell blk"><button type="button" class="cap pri w" data-act="zip"' + (S.doors.length ? '' : ' disabled') + '>ZIP erstellen</button></div>';
+}
+
+/* ---- Exportdaten ---- */
+function safeName(s) {
+  return String(s || '').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss')
+    .replace(/[^A-Za-z0-9._-]+/g, '_').replace(/_+/g, '_').replace(/^[_.]+|[_.]+$/g, '').slice(0, 60);
+}
+function extFor(mime) { return mime === 'image/png' ? 'png' : (mime === 'image/heic' || mime === 'image/heif') ? 'heic' : 'jpg'; }
+function stamp() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + '_' + pad2(d.getHours()) + pad2(d.getMinutes()); }
+function planExport(metaById) {
+  var doors = sortedDoors(), usedBase = {}, list = [];
+  doors.forEach(function (d) {
+    var base = safeName(kennung(d)) || 'Tuer', b = base, k = 2;
+    while (usedBase[b.toLowerCase()]) b = base + '_' + (k++);
+    usedBase[b.toLowerCase()] = 1;
+    var cnt = { typenschild: 0, tuer: 0 };
+    var files = d.photos.map(function (p) {
+      cnt[p.kind] = (cnt[p.kind] || 0) + 1;
+      var m = metaById[p.id];
+      return { id: p.id, kind: p.kind, name: 'fotos/' + b + '_' + (p.kind === 'typenschild' ? 'Typenschild' : 'Tuer') + '_' + cnt[p.kind] + '.' + extFor(m ? m.mime : 'image/jpeg') };
+    });
+    list.push({ door: d, base: b, files: files });
+  });
+  return list;
+}
+function csvCell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+// Textwerte so schützen, dass Excel sie nicht als Formel, Zahl oder Datum umdeutet ("- defekt", "0815", "1.2")
+function tr(v) { return String(v == null ? '' : v).trim(); }
+function xl(v) {
+  v = tr(v);
+  return (/^[=+\-@]/.test(v) || /^[\d\s.,\/:\-]+$/.test(v)) ? '\t' + v : v;
+}
+function buildCSV(plan) {
+  var head = ['Kennung', 'Geschoss', 'Nr', 'Bereich', 'Raum', 'Schließer', 'Bemerkung', 'Anforderung', 'Flügel', 'Material', 'Hersteller', 'Feststellanlage', 'FSA-Typ', 'Türnummer Kunde', 'Kein Typenschild', 'Fotos Typenschild', 'Fotos Tür', 'Dateien', 'Erfasst', 'Geändert'];
+  var rows = [head.map(csvCell).join(';')];
+  plan.forEach(function (e) {
+    var d = e.door;
+    var nTS = e.files.filter(function (f) { return f.kind === 'typenschild'; }).length;
+    rows.push([xl(e.base), xl(d.geschoss), d.nr, xl(d.bereich), xl(d.raum), xl(d.schliesser), xl(d.bemerkung), xl(d.anforderung), xl(d.fluegel), xl(d.material), xl(d.hersteller), xl(d.fsa), xl(d.fsaTyp), xl(d.kundenNr),
+      d.keinTypenschild ? 'ja' : '', nTS, e.files.length - nTS, e.files.map(function (f) { return f.name.replace('fotos/', ''); }).join(', '), fmtDT(d.createdAt), fmtDT(d.updatedAt)].map(csvCell).join(';'));
+  });
+  return '﻿' + rows.join('\r\n') + '\r\n';
+}
+function buildJSON(plan) {
+  return JSON.stringify({ app: 'Türaufnahme', version: VERSION, kunde: S.kunde, exportiert: nowISO(), anzahlTueren: plan.length,
+    tueren: plan.map(function (e) {
+      var d = e.door;
+      return { kennung: e.base, geschoss: tr(d.geschoss), nr: d.nr, bereich: tr(d.bereich), raum: tr(d.raum), schliesser: tr(d.schliesser), bemerkung: tr(d.bemerkung),
+        anforderung: tr(d.anforderung), fluegel: tr(d.fluegel), material: tr(d.material), hersteller: tr(d.hersteller), feststellanlage: tr(d.fsa), fsaTyp: tr(d.fsaTyp), tuernummerKunde: tr(d.kundenNr),
+        keinTypenschild: !!d.keinTypenschild, erfasst: d.createdAt, geaendert: d.updatedAt,
+        fotos: e.files.map(function (f) { return { datei: f.name, art: f.kind }; }) };
+    }) }, null, 2);
+}
+function buildOverview(plan, okIds) {
+  var rows = plan.map(function (e) {
+    var d = e.door;
+    var imgs = e.files.filter(function (f) { return okIds[f.id]; }).map(function (f) { return '<a href="' + esc(f.name) + '" target="_blank"><img src="' + esc(f.name) + '" alt="" title="' + esc(f.name) + '"></a>'; }).join('');
+    var opt = [d.anforderung, d.fluegel, d.material, d.hersteller, d.fsa ? 'FSA: ' + d.fsa : '', d.fsaTyp ? 'FSA-Typ: ' + d.fsaTyp : '', d.kundenNr ? 'Kd-Nr: ' + d.kundenNr : ''].filter(Boolean).map(esc).join(' · ');
+    return '<tr><td><b>' + esc(e.base) + '</b></td><td>' + esc(d.bereich) + '</td><td>' + esc(d.raum) + '</td><td>' + esc(d.schliesser) + '</td><td>' + esc(d.bemerkung) + (opt ? '<br><small>' + opt + '</small>' : '') + (d.keinTypenschild ? '<br><small>kein Typenschild</small>' : '') + '</td><td class="i">' + imgs + '</td></tr>';
+  }).join('');
+  return '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Türaufnahme ' + esc(S.kunde) + '</title><style>body{font:14px/1.4 -apple-system,Segoe UI,Arial,sans-serif;margin:24px;color:#111}h1{margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:16px}th,td{border:1px solid #d1d1d6;padding:6px 8px;vertical-align:top;text-align:left}th{background:#f2f2f7}td{white-space:pre-wrap}td.i{white-space:normal}td.i img{height:140px;margin:2px;border-radius:6px;border:1px solid #ddd}small{color:#555}</style></head><body>' +
+    '<h1>Türaufnahme – ' + esc(S.kunde) + '</h1><div>' + plan.length + ' Türen · exportiert ' + esc(fmtDT(nowISO())) + ' · E+S Brandschutz</div>' +
+    '<table><thead><tr><th>Tür</th><th>Bereich</th><th>Raum</th><th>Schließer</th><th>Bemerkung / Weitere</th><th>Fotos</th></tr></thead><tbody>' + rows + '</tbody></table></body></html>';
+}
+
+/* ---- ZIP (ohne Kompression, mit CRC32) ---- */
+var CRC_T = (function () { var t = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; } return t; })();
+function crc32(u8) { var c = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function utf8(s) { return new TextEncoder().encode(s); }
+function ZipWriter() {
+  this.parts = []; this.cd = []; this.offset = 0; this.count = 0; this.cdSize = 0;
+  var d = new Date();
+  this.time = ((d.getHours() << 11) | (d.getMinutes() << 5) | Math.floor(d.getSeconds() / 2)) & 0xFFFF;
+  this.date = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+}
+ZipWriter.prototype.add = function (name, data) {
+  var nb = utf8(name), crc = crc32(data), size = data.length;
+  var h = new DataView(new ArrayBuffer(30));
+  h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+  h.setUint16(10, this.time, true); h.setUint16(12, this.date, true); h.setUint32(14, crc, true);
+  h.setUint32(18, size, true); h.setUint32(22, size, true); h.setUint16(26, nb.length, true); h.setUint16(28, 0, true);
+  this.parts.push(h.buffer, nb, data);
+  var c = new DataView(new ArrayBuffer(46));
+  c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+  c.setUint16(12, this.time, true); c.setUint16(14, this.date, true); c.setUint32(16, crc, true); c.setUint32(20, size, true); c.setUint32(24, size, true);
+  c.setUint16(28, nb.length, true); c.setUint16(30, 0, true); c.setUint16(32, 0, true); c.setUint16(34, 0, true); c.setUint16(36, 0, true);
+  c.setUint32(38, 0, true); c.setUint32(42, this.offset, true);
+  this.cd.push(c.buffer, nb); this.cdSize += 46 + nb.length;
+  this.offset += 30 + nb.length + size; this.count++;
+  if (this.parts.length >= 30) this.parts = [new Blob(this.parts)];
+};
+ZipWriter.prototype.finish = function () {
+  var e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(4, 0, true); e.setUint16(6, 0, true); e.setUint16(8, this.count, true); e.setUint16(10, this.count, true);
+  e.setUint32(12, this.cdSize, true); e.setUint32(16, this.offset, true); e.setUint16(20, 0, true);
+  return new Blob(this.parts.concat(this.cd, [e.buffer]), { type: 'application/zip' });
+};
+
+function buildZip(onProgress) {
+  var builtAt = nowISO();
+  var nDoors = S.doors.length;
+  return getAllMeta().then(function (metas) {
+    var metaById = {}; metas.forEach(function (m) { metaById[m.id] = m; });
+    var plan = planExport(metaById);
+    var all = []; plan.forEach(function (e) { e.files.forEach(function (f) { all.push(f); }); });
+    var zw = new ZipWriter(), okIds = {}, missing = [], i = 0;
+    function step() {
+      if (i >= all.length) return Promise.resolve();
+      var f = all[i++];
+      return getRec('photos', f.id).then(function (rec) {
+        if (rec && rec.data) { zw.add(f.name, new Uint8Array(rec.data)); okIds[f.id] = 1; }
+        else missing.push(f.name);
+      }, function (e) { logErr('zip-photo', e); missing.push(f.name); }).then(function () {
+        onProgress(all.length ? i / all.length : 1);
+        return new Promise(function (r) { setTimeout(r, 0); });
+      }).then(step);
+    }
+    return step().then(function () {
+      zw.add('tueren.csv', utf8(buildCSV(plan)));
+      zw.add('tueren.json', utf8(buildJSON(plan)));
+      zw.add('uebersicht.html', utf8(buildOverview(plan, okIds)));
+      var log = []; try { log = JSON.parse(localStorage.getItem(LOGKEY) || '[]'); } catch (e) {}
+      if (missing.length) log.push('Fehlende Fotos beim Export: ' + missing.join(', '));
+      if (log.length) zw.add('fehlerprotokoll.txt', utf8(log.join('\r\n') + '\r\nVersion ' + VERSION + '\r\n' + navigator.userAgent + '\r\n'));
+      try {   // beschädigte Text-Sicherungen mitgeben, damit nichts verloren ist
+        for (var k = 0; k < localStorage.length; k++) {
+          var key = localStorage.key(k);
+          if (key && key.indexOf(KEY + '.defekt.') === 0) zw.add('sicherung/' + safeName(key) + '.json', utf8(localStorage.getItem(key) || ''));
+        }
+      } catch (e) { logErr('zip-backup', e); }
+      var blob = zw.finish();
+      return { blob: blob, name: 'Tueraufnahme_' + (safeName(S.kunde) || 'Objekt') + '_' + stamp() + '.zip', builtAt: builtAt, nDoors: nDoors, nPhotos: all.length - missing.length, missing: missing.length };
+    });
+  });
+}
+function buildZipUI() {
+  if (zipState.building) return;
+  if (pendingTotal() > 0) { toast('Fotos werden noch gespeichert – bitte kurz warten', 'err', 3000); refreshZipArea(); return; }
+  zipState.building = true; zipState.p = 0; refreshZipArea();
+  buildZip(function (p) { zipState.p = p; var pr = $('#zipProg'); if (pr) pr.style.width = Math.round(p * 100) + '%'; }).then(function (z) {
+    lastZip = z;
+    toast(z.missing ? 'ZIP fertig, aber ' + z.missing + ' Foto(s) fehlten' : 'ZIP fertig', z.missing ? 'err' : 'ok', 3000);
+  }, function (e) {
+    logErr('zip', e); lastZip = null;
+    toast('ZIP fehlgeschlagen: ' + errMsg(e), 'err', 7000);
+  }).then(function () { zipState.building = false; refreshZipArea(); });
+}
+function markExported(z) { S.lastExport = { at: z.builtAt, count: z.nDoors }; saveState(); if ($('#zipArea')) renderExport(); }
+function downloadBlob(blob, name) {
+  var u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(u); }, 120000);
+}
+function shareFile(blob, name, type) {
+  var file;
+  try { file = new File([blob], name, { type: type }); } catch (e) { file = null; }
+  if (file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+    return navigator.share({ files: [file] }).then(function () { return 'shared'; }, function (e) {
+      if (e && e.name === 'AbortError') return 'aborted';
+      logErr('share', e);
+      toast('Teilen ging nicht – bitte „Herunterladen“ nehmen', 'err', 5000);
+      return 'failed';
+    });
+  }
+  downloadBlob(blob, name);
+  return Promise.resolve('downloaded');
+}
+
+/* ================= Foto-Großansicht ================= */
+var ovURL = null;
+function closeOv() {
+  if (ovURL) { URL.revokeObjectURL(ovURL); ovURL = null; }
+  ov.innerHTML = ''; ov.classList.add('hidden');
+}
+function viewPhoto(id) {
+  var d = null, idx = 0, kind = '', same = [];
+  S.doors.forEach(function (x) { x.photos.forEach(function (p) { if (p.id === id) { d = x; kind = p.kind; } }); });
+  if (d) { same = d.photos.filter(function (p) { return p.kind === kind; }); same.forEach(function (p, i) { if (p.id === id) idx = i; }); }
+  var doorAtStart = currentDoorId;
+  getRec('photos', id).then(function (rec) {
+    if (currentDoorId !== doorAtStart || curView !== 'door') return;   // inzwischen weitergetippt
+    if (!rec || !rec.data) { toast('Foto nicht gefunden', 'err'); return; }
+    closeOv();
+    ovURL = URL.createObjectURL(new Blob([rec.data], { type: rec.mime || 'image/jpeg' }));
+    var prev = idx > 0 ? same[idx - 1].id : '', next = idx < same.length - 1 ? same[idx + 1].id : '';
+    ov.innerHTML = '<div class="ovt"><button type="button" class="gbtn circ dark" data-ov="close" aria-label="Schließen">' + ic('xmark') + '</button>' +
+      '<div class="ovtitle">' + esc((d ? kennung(d) + ' · ' : '') + (kind === 'typenschild' ? 'Typenschild' : 'Ganze Tür') + ' ' + (idx + 1) + ' von ' + Math.max(1, same.length)) + '</div><span class="spacer"></span></div>' +
+      '<div class="sc" id="ovSc"><img src="' + ovURL + '" alt=""></div>' +
+      '<div class="ovb">' +
+        '<button type="button" class="gbtn circ dark" data-ov="go" data-id="' + esc(prev) + '" aria-label="Voriges Foto"' + (prev ? '' : ' disabled') + '>' + ic('back') + '</button>' +
+        '<button type="button" class="gbtn circ dark" data-ov="go" data-id="' + esc(next) + '" aria-label="Nächstes Foto"' + (next ? '' : ' disabled') + '>' + ic('chev') + '</button>' +
+        '<span class="hint">Tippen zum Zoomen</span>' +
+        '<button type="button" class="gbtn circ dark red" data-ov="del" data-id="' + esc(id) + '" aria-label="Foto löschen">' + ic('trash') + '</button></div>';
+    ov.classList.remove('hidden');
+  }).catch(function (e) { logErr('viewPhoto', e); toast('Foto konnte nicht geöffnet werden', 'err'); });
+}
+ov.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-ov]');
+  if (b) {
+    var what = b.getAttribute('data-ov');
+    if (what === 'close') closeOv();
+    else if (what === 'go') { if (b.getAttribute('data-id')) viewPhoto(b.getAttribute('data-id')); }
+    else deletePhoto(b.getAttribute('data-id'));
+    return;
+  }
+  var sc = e.target.closest('.sc');
+  if (!sc) return;
+  var img = sc.querySelector('img'); if (!img) return;
+  if (sc.classList.contains('zoom')) { sc.classList.remove('zoom'); return; }
+  var r = img.getBoundingClientRect();
+  var rx = Math.min(1, Math.max(0, (e.clientX - r.left) / (r.width || 1))), ry = Math.min(1, Math.max(0, (e.clientY - r.top) / (r.height || 1)));
+  sc.classList.add('zoom');
+  sc.scrollLeft = rx * img.offsetWidth - sc.clientWidth / 2;
+  sc.scrollTop = ry * img.offsetHeight - sc.clientHeight / 2;
+});
+function deletePhoto(id) {
+  if (!confirm('Dieses Foto wirklich löschen?')) return;
+  delPhotos([id]).then(function () {
+    S.doors.forEach(function (d) {
+      var before = d.photos.length;
+      d.photos = d.photos.filter(function (p) { return p.id !== id; });
+      if (d.photos.length !== before) touch(d);
+    });
+    saveState(); revokeThumb(id); closeOv(); renderPhotoSection();
+    toast('Foto gelöscht');
+  }, function (e) { logErr('deletePhoto', e); toast('Löschen fehlgeschlagen: ' + errMsg(e), 'err'); });
+}
+
+/* ================= Aktionen ================= */
+var ACT = {
+  'list': function () { go('list'); },
+  'export': function () { go('export'); },
+  'new': function () { var d = newDoor(); go('door', d.id); },
+  'open': function (a) { go('door', a.getAttribute('data-id')); },
+  'next': function () {
+    var cur = findDoor(currentDoorId), g = cur ? cur.geschoss : null;
+    leaveDoor();
+    var d = newDoor(g);
+    go('door', d.id);
+    toast('Neue Tür ' + kennung(d));
+  },
+  'nr-': function () { var d = findDoor(currentDoorId); if (d) setNr(d, d.nr - 1); },
+  'nr+': function () { var d = findDoor(currentDoorId); if (d) setNr(d, d.nr + 1); },
+  'del-door': function () {
+    var d = findDoor(currentDoorId); if (!d) return;
+    if (!confirm('Tür ' + kennung(d) + (d.photos.length ? ' mit ' + d.photos.length + ' Foto(s)' : '') + ' wirklich löschen?')) return;
+    var ids = d.photos.map(function (p) { return p.id; });
+    S.doors = S.doors.filter(function (x) { return x.id !== d.id; });
+    saveState();
+    currentDoorId = null;
+    delPhotos(ids).catch(function (e) { logErr('delDoorPhotos', e); });
+    ids.forEach(revokeThumb);
+    toast('Tür gelöscht');
+    go('list');
+  },
+  'view-photo': function (a) { viewPhoto(a.getAttribute('data-id')); },
+  'edit-kunde': function () {
+    var v = prompt('Kunde / Objekt', S.kunde);
+    if (v === null) return;
+    v = v.trim(); if (!v) return;
+    S.kunde = v; saveState(); renderList();
+  },
+  'start': function () {
+    var v = ($('#kunde').value || '').trim();
+    if (!v) { toast('Bitte Kunde eintragen', 'err'); $('#kunde').focus(); return; }
+    S.kunde = v; if (!S.createdAt) S.createdAt = nowISO(); saveState(); requestPersist(); go('list');
+  },
+  'dismiss-hint': function () { S.hintDismissed = true; saveState(); renderList(); },
+  'browser-ok': function () { try { sessionStorage.setItem('tueraufnahme.browserOK', '1'); } catch (e) {} go('setup'); },
+  'zip': function () { buildZipUI(); },
+  'share-zip': function () {
+    if (!lastZip || sharing) return;
+    if (pendingTotal() > 0 || !zipCurrent()) { toast('Daten haben sich geändert – bitte ZIP neu erstellen', 'err', 4000); refreshZipArea(); return; }
+    var z = lastZip;
+    sharing = true;
+    shareFile(z.blob, z.name, 'application/zip').then(function (r) {
+      sharing = false;
+      if (r === 'shared' || r === 'downloaded') { markExported(z); toast('Export erledigt', 'ok'); }
+    }, function (e) { sharing = false; logErr('share-zip', e); });
+  },
+  'dl-zip': function () {
+    if (!lastZip || sharing) return;
+    if (pendingTotal() > 0 || !zipCurrent()) { toast('Daten haben sich geändert – bitte ZIP neu erstellen', 'err', 4000); refreshZipArea(); return; }
+    downloadBlob(lastZip.blob, lastZip.name);
+    // In der Home-Bildschirm-App ist ein Download nicht sicher nachweisbar -> dort nicht als gesichert zählen
+    if (!isStandalone()) markExported(lastZip);
+  },
+  'share-csv': function () {
+    if (!S.doors.length) { toast('Noch keine Türen'); return; }
+    var plan = planExport({});
+    var blob = new Blob([buildCSV(plan)], { type: 'text/csv' });
+    shareFile(blob, 'Tuerliste_' + (safeName(S.kunde) || 'Objekt') + '_' + stamp() + '.csv', 'text/csv');
+  }
+};
+
+/* ================= Ereignisse ================= */
+app.addEventListener('click', function (e) {
+  // Schutz gegen Doppeltipp: der zweite Tipp landet sonst in der gerade neu aufgebauten Ansicht
+  if (Date.now() - viewAt < 450) { e.preventDefault(); e.stopPropagation(); return; }
+  var cam = e.target.closest('[data-cam]');
+  if (cam) {
+    if (dbFailed) { e.preventDefault(); toast('Fotospeicher geht nicht – bitte Papier', 'err', 5000); return; }
+    pendingCam = { doorId: currentDoorId, kind: cam.getAttribute('data-cam') };
+    return; // Standardverhalten: Label öffnet Kamera
+  }
+  var chip = e.target.closest('.chip');
+  if (chip && chip.parentElement) {
+    var box = chip.parentElement;
+    if (tooSoon('chip:' + (box.getAttribute('data-field') || box.getAttribute('data-fill')) + ':' + chip.getAttribute('data-v'), 350)) return;
+    onChip(chip); lastTap.t = Date.now(); return;
+  }
+  var a = e.target.closest('[data-act]');
+  if (a && ACT[a.getAttribute('data-act')]) {
+    e.preventDefault();
+    var act = a.getAttribute('data-act');
+    // gleiche Aktion direkt nochmal = versehentlicher Doppeltipp (außer −/+, die sollen zählen)
+    var wait = /^(share-zip|dl-zip|share-csv|zip)$/.test(act) ? 1500 : 350;
+    if (act !== 'nr-' && act !== 'nr+' && tooSoon('act:' + act + ':' + (a.getAttribute('data-id') || ''), wait)) return;
+    ACT[act](a);
+    lastTap.t = Date.now();   // Zeit nach Dialogen (confirm) neu setzen
+  }
+});
+var lastTap = { key: null, t: 0 };
+function tooSoon(key, ms) {
+  var n = Date.now();
+  if (lastTap.key === key && n - lastTap.t < ms) return true;
+  lastTap = { key: key, t: n };
+  return false;
+}
+function onChip(chip) {
+  var box = chip.parentElement, v = chip.getAttribute('data-v'), d = findDoor(currentDoorId);
+  if (!d) return;
+  var field = box.getAttribute('data-field'), fill = box.getAttribute('data-fill');
+  if (field === 'geschoss') {
+    var row = $('#gOtherRow'), other = $('#gOther');
+    if (v === '__other') {
+      markChips(box, '__other'); row.classList.remove('hidden'); other.focus();
+      if (other.value.trim()) setGeschoss(d, other.value.trim());
+      return;
+    }
+    row.classList.add('hidden'); other.value = '';
+    markChips(box, v); setGeschoss(d, v);
+    return;
+  }
+  if (field) {
+    d[field] = d[field] === v ? '' : v;
+    touch(d); saveState(); markChips(box, d[field]); updateMoreCnt(d);
+    return;
+  }
+  if (fill) {
+    var inp = document.getElementById(fill);
+    d[fill] = d[fill] === v ? '' : v;
+    if (inp) inp.value = d[fill];
+    syncFsa(d);
+    touch(d); saveState(); markChips(box, d[fill]); updateMoreCnt(d);
+  }
+}
+// FSA-Typ gewählt -> Feststellanlage automatisch auf "ja"
+function syncFsa(d) {
+  if (String(d.fsaTyp || '').trim() && d.fsa !== 'ja') {
+    d.fsa = 'ja';
+    var box = app.querySelector('[data-field="fsa"]'); if (box) markChips(box, 'ja');
+  }
+}
+app.addEventListener('input', function (e) {
+  var t = e.target, d = findDoor(currentDoorId);
+  if (!d) return;
+  var f = t.getAttribute('data-text');
+  if (f) {
+    d[f] = t.value; if (f === 'fsaTyp') syncFsa(d); touch(d); saveState();
+    var box = app.querySelector('[data-fill="' + f + '"]'); if (box) markChips(box, t.value);
+    updateMoreCnt(d);
+    return;
+  }
+  if (t.id === 'gOther') { var g = t.value.trim(); if (g) setGeschoss(d, g); return; }
+  if (t.id === 'nr') {
+    var n = parseInt(String(t.value).replace(/\D/g, ''), 10);
+    if (n >= 1 && n <= 9999) { d.nr = n; d.nrManual = true; touch(d); saveState(); updateKenn(d); }
+  }
+});
+app.addEventListener('change', function (e) {
+  var t = e.target, d = findDoor(currentDoorId);
+  if (!d) return;
+  if (t.getAttribute('data-chk') === 'keinTS') {
+    d.keinTypenschild = t.checked; touch(d); saveState();
+    var st = $('#photoSec .pblock .ph .cv');
+    if (st && !hasTS(d)) { st.className = 'cv' + (d.keinTypenschild ? '' : ' missv'); st.textContent = d.keinTypenschild ? 'nicht vorhanden' : 'fehlt'; }
+  }
+  if (t.id === 'nr') t.value = d.nr;
+});
+app.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+    if (e.target.id === 'kunde') { ACT.start(); return; }
+    e.target.blur();
+  }
+});
+
+/* ================= Start ================= */
+function registerSW() {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    navigator.serviceWorker.register('sw.js').catch(function (e) { logErr('sw', e); });
+    navigator.serviceWorker.addEventListener('controllerchange', function () { checkOffline(0); });
+  } catch (e) { logErr('sw', e); }
+}
+// Zweites Safari-Fenster hat Daten geändert -> übernehmen statt überschreiben
+window.addEventListener('storage', function (e) {
+  if (e.key !== KEY) return;
+  S = loadState();
+  toast('In einem anderen Fenster geändert – neu geladen', 'err', 4000);
+  if (curView === 'door' && !findDoor(currentDoorId)) { currentDoorId = null; go('list'); }
+  else if (curView && curView !== 'setup') rerenderKeepScroll();
+});
+function startUI() {
+  var v = loadView();
+  if (!S.kunde) go('setup');
+  else if (v && v.view === 'door' && v.id && findDoor(v.id)) go('door', v.id);
+  else if (v && v.view === 'export') go('export');
+  else go('list');
+  viewAt = 0;   // Doppeltipp-Schutz nur nach Tipp-ausgelösten Wechseln, nicht beim Start
+}
+function init() {
+  registerSW();
+  var started = false;
+  function startOnce() { if (!started) { started = true; startUI(); } }
+  // Oberfläche spätestens nach 4 s zeigen, auch wenn der Fotospeicher hängt (Texte gehen dann trotzdem)
+  var timer = setTimeout(function () {
+    if (started) return;
+    dbFailed = 'Fotospeicher antwortet nicht – App schließen und neu öffnen';
+    logErr('db-timeout', new Error(dbFailed));
+    startOnce();
+  }, 4000);
+  db().then(reconcile).then(function () {
+    clearTimeout(timer);
+    if (started && dbFailed) { dbFailed = null; rerenderKeepScroll(); toast('Fotospeicher wieder bereit', 'ok'); }
+    startOnce();
+  }, function (e) {
+    clearTimeout(timer);
+    logErr('db', e); dbFailed = errMsg(e);
+    if (started) rerenderKeepScroll();
+    startOnce();
+  });
+}
+init();
+})();
+</script>
+</body>
+</html>
